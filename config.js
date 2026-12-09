@@ -1,6 +1,6 @@
 // Ganti API_BASE_URL dengan URL Cloudflare Tunnel laptopmu (misal: https://xxxx.trycloudflare.com)
 window.SARI_DHARMA_CONFIG = {
-  DEFAULT_API_URL: 'http://127.0.0.1:8000',
+  DEFAULT_API_URL: 'https://fiction-org-dreams-bowling.trycloudflare.com',
   getApiUrl() {
     return localStorage.getItem('sari_dharma_api_url') || this.DEFAULT_API_URL;
   },
