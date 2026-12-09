@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sari Dharma — Dupa & Sarana Sembahyang Hindu Bali</title>
+  <meta name="description" content="Toko dupa wangi cendana, gaharu, bokor kuningan ukir Bali, dulang, dan sarana sembahyang Hindu. Cek satuan & pesan praktis lewat WhatsApp." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="/config.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'], serif: ['"Lora"', 'Georgia', 'serif'] },
+          colors: { linen: '#F7F4EF', sand: '#EFECE6', espresso: '#2C2621', terracotta: '#9A3412', saffron: '#B45309', wa: '#128C7E' }
+        }
+      }
+    };
+  </script>
+  <style>[x-cloak] { display: none !important; }</style>
+</head>
+<body class="bg-linen text-espresso font-sans antialiased min-h-screen scroll-smooth">
+<div x-data="vercelLanding()" class="min-h-screen flex flex-col">
+  <nav class="sticky top-0 z-30 bg-linen/90 backdrop-blur-md border-b border-espresso/10">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-full bg-terracotta text-white flex items-center justify-center font-serif font-bold text-base">SD</div>
+        <div>
+          <span class="font-serif font-bold text-base sm:text-lg text-espresso block leading-none" x-text="settings.store_name"></span>
+          <span class="text-[10.5px] text-espresso/60 hidden sm:block" x-text="settings.address + ' • ' + settings.opening_hours"></span>
+        </div>
+      </a>
+      <div class="flex items-center gap-2">
+        <button type="button" @click="apiModal = true" class="text-[11px] font-semibold text-espresso/65 hover:text-terracotta px-3 py-1.5 rounded-full bg-white/80 shadow-xs">
+          ⚙ Server API
+        </button>
+        <a href="/katalog" class="px-4 py-2 rounded-full bg-terracotta hover:bg-[#7C2D12] text-white text-xs font-bold shadow-sm transition">
+          Buka Katalog →
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-12 w-full">
+    <div class="rounded-3xl bg-gradient-to-br from-[#EFE7DC] via-[#F4E6D4] to-[#EAD3B8] p-6 sm:p-10 lg:p-12 shadow-[0_8px_32px_rgba(44,38,33,0.07)] grid lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7">
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider uppercase text-terracotta bg-white/80 px-3.5 py-1 rounded-full mb-4">
+          <span class="w-1.5 h-1.5 rounded-full" :class="apiConnected ? 'bg-emerald-600' : 'bg-amber-500'"></span>
+          <span x-text="apiConnected ? 'Terhubung ke Server Toko' : 'Mode Preview Offline'"></span>
+        </span>
+        <h1 class="font-serif text-3xl sm:text-4xl lg:text-[42px] font-bold text-espresso leading-tight">
+          Dupa Wangi &amp; Sarana Sembahyang <span class="italic text-terracotta">Berkualitas</span> untuk Setiap Upacara.
+        </h1>
+        <p class="text-sm sm:text-base text-espresso/75 mt-4 leading-relaxed max-w-xl">
+          Dari dupa cendana abu dingin, bokor kuningan ukir Bali, hingga perlengkapan pelinggih. Pilih satuan jelas lalu kirim pesanan rapi langsung ke WhatsApp.
+        </p>
+        <div class="flex flex-wrap gap-3 mt-6">
+          <a href="/katalog" class="px-6 py-3.5 rounded-full bg-terracotta hover:bg-[#7C2D12] text-white text-sm font-bold shadow-md transition">
+            Jelajahi Katalog Produk →
+          </a>
+          <a :href="'https://wa.me/' + settings.whatsapp_number" target="_blank" class="px-6 py-3.5 rounded-full bg-white/90 hover:bg-white text-espresso text-sm font-bold shadow-sm transition">
+            Tanya Admin via WA
+          </a>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5" @mouseenter="pauseHighlight = true" @mouseleave="pauseHighlight = false">
+        <div class="bg-white/95 rounded-3xl p-5 shadow-md">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-saffron">Sorotan Produk</span>
+            <div class="flex gap-1.5">
+              <template x-for="(item, idx) in highlights" :key="idx">
+                <button type="button" @click="activeHighlight = idx" class="h-2 rounded-full transition-all" :class="activeHighlight === idx ? 'w-6 bg-terracotta' : 'w-2 bg-espresso/20'"></button>
+              </template>
+            </div>
+          </div>
+          <div class="overflow-hidden rounded-2xl">
+            <div class="flex transition-transform duration-500 ease-out" :style="'transform: translateX(-' + (activeHighlight * 100) + '%)'">
+              <template x-for="(item, idx) in highlights" :key="idx">
+                <div class="w-full shrink-0 bg-linen p-4 min-h-[168px] flex flex-col justify-between">
+                  <div>
+                    <span class="text-[11px] font-semibold text-terracotta" x-text="item.category_name || 'Produk Pilihan'"></span>
+                    <h3 class="font-serif text-xl font-bold text-espresso mt-1" x-text="item.name"></h3>
+                    <p class="text-xs text-espresso/65 mt-1" x-text="item.sell_unit || item.unit"></p>
+                  </div>
+                  <div class="flex items-center justify-between pt-3 mt-3 border-t border-espresso/10">
+                    <strong class="text-lg font-extrabold text-terracotta" x-text="formatRp(item.price)"></strong>
+                    <a href="/katalog" class="px-4 py-1.5 rounded-full bg-espresso text-white text-xs font-bold">Lihat di Katalog →</a>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {{-- Modal Set URL Server API --}}
+  <div x-cloak x-show="apiModal" class="fixed inset-0 bg-espresso/50 flex items-center justify-center p-4 z-50" @click.self="apiModal = false">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl">
+      <h3 class="font-serif text-lg font-bold mb-1">Hubungkan ke Backend Laravel</h3>
+      <p class="text-xs text-espresso/65 mb-3">Masukkan URL server lokal / Cloudflare Tunnel laptopmu (misal <code>https://xxxx.trycloudflare.com</code>):</p>
+      <input type="text" x-model="apiUrlInput" class="w-full px-3.5 py-2.5 bg-linen rounded-xl text-sm mb-4">
+      <div class="flex justify-end gap-2">
+        <button type="button" @click="apiModal = false" class="px-4 py-2 rounded-full bg-sand text-xs font-bold">Batal</button>
+        <button type="button" @click="saveApiUrl()" class="px-5 py-2 rounded-full bg-terracotta text-white text-xs font-bold">Simpan &amp; Muat</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mt-auto bg-espresso text-white py-8 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <div class="font-serif text-lg font-bold" x-text="settings.store_name + ' — Dupa & Sarana Sembahyang'"></div>
+        <p class="text-xs text-amber-200/80 mt-0.5" x-text="settings.address + ' • ' + settings.opening_hours"></p>
+      </div>
+      <a href="/katalog" class="px-5 py-2.5 rounded-full bg-wa text-white text-xs font-bold">Buka Katalog →</a>
+    </div>
+  </footer>
+</div>
+
+<script>
+function vercelLanding() {
+  return {
+    apiUrlInput: window.SARI_DHARMA_CONFIG.getApiUrl(),
+    apiModal: false,
+    apiConnected: false,
+    activeHighlight: 0,
+    pauseHighlight: false,
+    settings: { store_name: 'Sari Dharma', whatsapp_number: '6281234567890', address: 'Denpasar, Bali', opening_hours: '07.00 – 21.00 WITA' },
+    highlights: [
+      { category_name: 'Dupa & Kemenyan', name: 'Dupa Harum Cendana', sell_unit: 'Per Bal (isi ±400 batang)', price: 60000 },
+      { category_name: 'Bokor & Dulang', name: 'Bokor Kuningan Ukir Bali', sell_unit: 'Per Buah (Diameter 25 cm)', price: 185000 },
+      { category_name: 'Bokor & Dulang', name: 'Dulang Fiber Ukir Emas', sell_unit: 'Per Buah (Diameter 35 cm)', price: 140000 },
+    ],
+    init() {
+      this.fetchData();
+      setInterval(() => { if (!this.pauseHighlight) this.activeHighlight = (this.activeHighlight + 1) % this.highlights.length; }, 4000);
+    },
+    async fetchData() {
+      try {
+        const res = await fetch(window.SARI_DHARMA_CONFIG.getApiUrl() + '/api/v1/katalog');
+        const data = await res.json();
+        if (data.ok) {
+          this.apiConnected = true;
+          if (data.settings) this.settings = data.settings;
+          if (data.products && data.products.length) this.highlights = data.products.slice(0, 3);
+        }
+      } catch (_) { this.apiConnected = false; }
+    },
+    saveApiUrl() {
+      window.SARI_DHARMA_CONFIG.setApiUrl(this.apiUrlInput);
+      this.apiModal = false;
+      this.fetchData();
+    },
+    formatRp(n) { return 'Rp' + Number(n || 0).toLocaleString('id-ID'); }
+  };
+}
+</script>
+</body>
+</html>
